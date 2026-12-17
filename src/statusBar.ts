@@ -16,12 +16,10 @@ const OPEN_SETTINGS_URI = `command:workbench.action.openSettings?${encodeURIComp
 export class StatusBarController implements vscode.Disposable {
   private readonly item: vscode.StatusBarItem;
   private readonly toggleCommandId: string;
-  private readonly acceptNowCommandId: string;
   private readonly showLogCommandId: string;
 
-  constructor(toggleCommandId: string, acceptNowCommandId: string, showLogCommandId: string) {
+  constructor(toggleCommandId: string, showLogCommandId: string) {
     this.toggleCommandId = toggleCommandId;
-    this.acceptNowCommandId = acceptNowCommandId;
     this.showLogCommandId = showLogCommandId;
     this.item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
     this.item.name = 'Antigravity Auto Accept Diffs';
@@ -78,7 +76,6 @@ export class StatusBarController implements vscode.Disposable {
     const toggleLabel = isEnabled ? 'Pause' : 'Turn ON';
     const actions = [
       `[${toggleLabel}](command:${this.toggleCommandId})`,
-      `[Accept Now](command:${this.acceptNowCommandId})`,
       `[Show Log](command:${this.showLogCommandId})`,
       `[Settings](${OPEN_SETTINGS_URI})`
     ].join(' · ');
@@ -89,7 +86,6 @@ export class StatusBarController implements vscode.Disposable {
     md.isTrusted = {
       enabledCommands: [
         this.toggleCommandId,
-        this.acceptNowCommandId,
         this.showLogCommandId,
         'workbench.action.openSettings'
       ]

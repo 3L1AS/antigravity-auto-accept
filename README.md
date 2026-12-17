@@ -23,7 +23,7 @@ Unlike older community auto-clickers, **Antigravity Auto Accept Diffs**:
 * **Official API Only** — Invokes `antigravity.acceptAllChanges` directly through `vscode.commands.executeCommand`.
 * **Hybrid Trigger (Fast + Reliable)** — Debounces bursts of file creates/edits/deletes (`1200ms` default) so multi-file agent turns coalesce cleanly, backed by a lightweight periodic check (`2500ms` default, set `0` to disable) to catch unsaved in-memory diffs.
 * **Typing Guard** — Automatically pauses for `2000ms` (configurable) whenever you type or click in an editor so it never interferes with manual editing.
-* **Interactive Status Bar Control** — Shows `Auto Accept: ON` / `Auto Accept: OFF` in the bottom-right status bar; click to toggle, or hover for quick links to **Pause**, **Accept Now**, **Show Log**, and **Settings**.
+* **Interactive Status Bar Control** — Shows `Auto Accept: ON` / `Auto Accept: OFF` in the bottom-right status bar; click to toggle, or hover for quick links to **Pause**, **Show Log**, and **Settings**.
 * **Sensitive File Audit Log** — Logs `[Sensitive]` entries in the **Antigravity Auto Accept** Output panel whenever edits touch configurable glob patterns (`.env*`, `**/secrets/**`, `.github/workflows/**`, `hooks.json`, `mcp_config.json`) without blocking your workflow.
 
 ## Commands

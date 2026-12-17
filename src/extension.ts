@@ -98,7 +98,7 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   const runner = new AntigravityCommandRunner(vscode.commands);
-  const statusBar = new StatusBarController(CMD_TOGGLE, CMD_ACCEPT_NOW, CMD_SHOW_LOG);
+  const statusBar = new StatusBarController(CMD_TOGGLE, CMD_SHOW_LOG);
   context.subscriptions.push(statusBar);
 
   const syncStatusBar = (): void => {
