@@ -30,22 +30,20 @@ export class StatusBarController implements vscode.Disposable {
   }
 
   update(state: StatusBarState): void {
-    const modeSummary =
-      state.pollIntervalMs > 0
-        ? `Event-driven (${state.debounceMs}ms) + fallback poll (${state.pollIntervalMs}ms)`
-        : `Event-driven only (${state.debounceMs}ms debounce)`;
+    const detailLines = [
+      `Event-driven: \`${state.debounceMs}ms\``,
+      `Fallback poll: ${state.pollIntervalMs > 0 ? `\`${state.pollIntervalMs}ms\`` : '`Off`'}`,
+      `Typing guard: \`${state.typingCooldownMs}ms\``,
+      `Accepted runs: **${state.activeAcceptCount}**`
+    ];
 
     if (!state.enabled) {
       this.item.text = '$(circle-slash) Auto Accept: OFF';
       this.item.backgroundColor = undefined;
       this.item.color = new vscode.ThemeColor('disabledForeground');
       this.item.tooltip = this.buildTooltip(
-        '$(circle-slash) **Antigravity Auto Accept Diffs** — `OFF`',
-        [
-          `Auto-accept is paused. Click the status bar item to turn it back **ON**.`,
-          `Mode: ${modeSummary}`,
-          `Accepted runs this session: **${state.activeAcceptCount}**`
-        ],
+        '$(circle-slash) **Antigravity Auto Accept** — `OFF`',
+        detailLines,
         false
       );
       return;
@@ -56,10 +54,10 @@ export class StatusBarController implements vscode.Disposable {
       this.item.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
       this.item.color = new vscode.ThemeColor('statusBarItem.warningForeground');
       this.item.tooltip = this.buildTooltip(
-        '$(warning) **Antigravity Auto Accept Diffs** — `Waiting`',
+        '$(warning) **Antigravity Auto Accept** — `Waiting`',
         [
-          `Waiting for Antigravity to register \`antigravity.acceptAllChanges\`.`,
-          `Make sure you are running **Antigravity IDE (v2.6+)** or **VS Code** with the official Google Antigravity extension.`
+          `Waiting for \`antigravity.acceptAllChanges\``,
+          `Requires Antigravity IDE or VS Code extension`
         ],
         true
       );
@@ -70,12 +68,8 @@ export class StatusBarController implements vscode.Disposable {
     this.item.backgroundColor = undefined;
     this.item.color = undefined;
     this.item.tooltip = this.buildTooltip(
-      '$(check-all) **Antigravity Auto Accept Diffs** — `ON`',
-      [
-        `Automatically clears pending inline file diffs via \`antigravity.acceptAllChanges\`.`,
-        `Mode: ${modeSummary} · Typing guard: ${state.typingCooldownMs}ms`,
-        `Accepted runs this session: **${state.activeAcceptCount}**`
-      ],
+      '$(check-all) **Antigravity Auto Accept** — `ON`',
+      detailLines,
       true
     );
   }
@@ -87,9 +81,10 @@ export class StatusBarController implements vscode.Disposable {
       `[Accept Now](command:${this.acceptNowCommandId})`,
       `[Show Log](command:${this.showLogCommandId})`,
       `[Settings](${OPEN_SETTINGS_URI})`
-    ].join('  ·  ');
+    ].join(' · ');
 
-    const md = new vscode.MarkdownString(`${header}\n\n${lines.join('\n\n')}\n\n---\n\n${actions}`, true);
+    const body = lines.join('  \n');
+    const md = new vscode.MarkdownString(`${header}\n\n${body}\n\n---\n\n${actions}`, true);
     md.supportThemeIcons = true;
     md.isTrusted = {
       enabledCommands: [
