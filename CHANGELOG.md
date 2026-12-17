@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+* Improved README formatting for OpenVSX and narrow IDE sidebars (replaced wide settings/commands tables to prevent horizontal scrolling).
+
 ## 0.1.0
 
 * Initial release of **Antigravity Auto Accept Diffs**.

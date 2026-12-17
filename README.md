@@ -24,28 +24,36 @@ Unlike older community auto-clickers, **Antigravity Auto Accept Diffs**:
 * **Hybrid Trigger (Fast + Reliable)** — Debounces bursts of file creates/edits/deletes (`1200ms` default) so multi-file agent turns coalesce cleanly, backed by a lightweight periodic check (`2500ms` default, set `0` to disable) to catch unsaved in-memory diffs.
 * **Typing Guard** — Automatically pauses for `2000ms` (configurable) whenever you type or click in an editor so it never interferes with manual editing.
 * **Interactive Status Bar Control** — Shows `Auto Accept: ON` / `Auto Accept: OFF` in the bottom-right status bar; click to toggle, or hover for quick links to **Pause**, **Show Log**, and **Settings**.
-* **Sensitive File Audit Log** — Logs `[Sensitive]` entries in the **Antigravity Auto Accept** Output panel whenever edits touch configurable glob patterns (`.env*`, `**/secrets/**`, `.github/workflows/**`, `hooks.json`, `mcp_config.json`) without blocking your workflow.
+* **Sensitive File Audit Log** — Logs `[Sensitive]` entries in the **Antigravity Auto Accept** Output panel whenever edits touch configurable glob patterns without blocking your workflow.
 
 ## Commands
 
 Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 
-| Command | Description |
-| --- | --- |
-| `Antigravity Auto Accept: Toggle ON/OFF` | Enable or pause automatic diff acceptance. |
-| `Antigravity Auto Accept: Accept All Diffs Now` | Immediately invoke `antigravity.acceptAllChanges`. |
-| `Antigravity Auto Accept: Show Log` | Open the **Antigravity Auto Accept** Output panel. |
+* **Antigravity Auto Accept: Toggle ON/OFF** — Enable or pause automatic diff acceptance.
+* **Antigravity Auto Accept: Accept All Diffs Now** — Immediately invoke `antigravity.acceptAllChanges`.
+* **Antigravity Auto Accept: Show Log** — Open the **Antigravity Auto Accept** Output panel.
 
 ## Settings
 
-| Setting | Type | Default | Description |
-| --- | --- | --- | --- |
-| `antigravityAutoAccept.enabled` | `boolean` | `true` | Master toggle (synced with the status bar button). |
-| `antigravityAutoAccept.debounceMs` | `number` | `1200` | Wait time (ms) after workspace file changes settle before accepting diffs. |
-| `antigravityAutoAccept.pollIntervalMs` | `number` | `2500` | Periodic fallback check interval (ms). Set to `0` for event-driven mode only. |
-| `antigravityAutoAccept.typingCooldownMs` | `number` | `2000` | Pause duration (ms) after manual keyboard or mouse editor interaction. |
-| `antigravityAutoAccept.sensitiveLogPatterns` | `string[]` | `[".env*", "**/secrets/**", ".github/workflows/**", "**/hooks.json", "**/mcp_config.json"]` | Glob patterns logged as `[Sensitive]` in the Output panel when touched. |
-| `antigravityAutoAccept.logLevel` | `"minimal" \| "verbose"` | `"minimal"` | Output panel verbosity (`minimal` or `verbose`). |
+All settings live under `antigravityAutoAccept.*`:
+
+* **`enabled`** (`boolean`, default: `true`) — Master toggle (synced with the status bar button).
+* **`debounceMs`** (`number`, default: `1200`) — Wait time (ms) after workspace file changes settle before accepting diffs.
+* **`pollIntervalMs`** (`number`, default: `2500`) — Periodic fallback check interval (ms). Set to `0` for event-driven mode only.
+* **`typingCooldownMs`** (`number`, default: `2000`) — Pause duration (ms) after manual keyboard or mouse editor interaction.
+* **`logLevel`** (`"minimal" | "verbose"`, default: `"minimal"`) — Output panel verbosity.
+* **`sensitiveLogPatterns`** (`string[]`) — Glob patterns logged as `[Sensitive]` in the Output panel when touched (audit log only — never blocks auto-accept). Defaults:
+
+```json
+[
+  ".env*",
+  "**/secrets/**",
+  ".github/workflows/**",
+  "**/hooks.json",
+  "**/mcp_config.json"
+]
+```
 
 ## Troubleshooting
 
