@@ -46,6 +46,18 @@ function readSettings(): ExtensionSettings {
   };
 }
 
+function settingsEqual(a: ExtensionSettings, b: ExtensionSettings): boolean {
+  return (
+    a.enabled === b.enabled &&
+    a.debounceMs === b.debounceMs &&
+    a.pollIntervalMs === b.pollIntervalMs &&
+    a.typingCooldownMs === b.typingCooldownMs &&
+    a.logLevel === b.logLevel &&
+    a.sensitiveLogPatterns.length === b.sensitiveLogPatterns.length &&
+    a.sensitiveLogPatterns.every((p, i) => p === b.sensitiveLogPatterns[i])
+  );
+}
+
 function isIgnoredWorkspacePath(relativePath: string): boolean {
   const normalized = normalizePath(relativePath);
   return (
@@ -56,6 +68,17 @@ function isIgnoredWorkspacePath(relativePath: string): boolean {
     normalized.startsWith('node_modules/') ||
     normalized.includes('/node_modules/')
   );
+}
+
+async function persistEnabledSetting(next: boolean): Promise<void> {
+  const cfg = vscode.workspace.getConfiguration(CONFIG_SECTION);
+  const inspected = cfg.inspect<boolean>('enabled');
+
+  // If the workspace explicitly overrides `enabled`, update workspace scope too so toggling always takes effect.
+  if (inspected?.workspaceValue !== undefined) {
+    await cfg.update('enabled', next, vscode.ConfigurationTarget.Workspace);
+  }
+  await cfg.update('enabled', next, vscode.ConfigurationTarget.Global);
 }
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -75,16 +98,17 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   const runner = new AntigravityCommandRunner(vscode.commands);
-  const statusBar = new StatusBarController(CMD_TOGGLE);
+  const statusBar = new StatusBarController(CMD_TOGGLE, CMD_ACCEPT_NOW, CMD_SHOW_LOG);
   context.subscriptions.push(statusBar);
 
   const syncStatusBar = (): void => {
     statusBar.update({
       enabled: settings.enabled,
       commandAvailable: runner.isAvailable,
-      executionCount: runner.executionCount,
+      activeAcceptCount: runner.activeAcceptCount,
       debounceMs: settings.debounceMs,
-      pollIntervalMs: settings.pollIntervalMs
+      pollIntervalMs: settings.pollIntervalMs,
+      typingCooldownMs: settings.typingCooldownMs
     });
   };
 
@@ -173,9 +197,7 @@ export function activate(context: vscode.ExtensionContext): void {
       syncStatusBar();
       log(`Toggled Auto Accept -> ${next ? 'ON' : 'OFF'}`);
       try {
-        await vscode.workspace
-          .getConfiguration(CONFIG_SECTION)
-          .update('enabled', next, vscode.ConfigurationTarget.Global);
+        await persistEnabledSetting(next);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         log(`Could not persist enabled=${next}: ${message}`);
@@ -215,15 +237,25 @@ export function activate(context: vscode.ExtensionContext): void {
     })
   );
 
+  const notifyForUris = (uris: readonly vscode.Uri[]): void => {
+    auditUris(uris);
+    const hasNonIgnored = uris.some(
+      (uri) => uri.scheme === 'file' && !isIgnoredWorkspacePath(vscode.workspace.asRelativePath(uri, false))
+    );
+    if (hasNonIgnored) {
+      scheduler.notifyWorkspaceActivity();
+    }
+  };
+
   context.subscriptions.push(
     vscode.workspace.onDidCreateFiles((event) => {
-      auditUris(event.files);
-      const hasNonIgnored = event.files.some(
-        (uri) => uri.scheme === 'file' && !isIgnoredWorkspacePath(vscode.workspace.asRelativePath(uri, false))
-      );
-      if (hasNonIgnored) {
-        scheduler.notifyWorkspaceActivity();
-      }
+      notifyForUris(event.files);
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.workspace.onDidDeleteFiles((event) => {
+      notifyForUris(event.files);
     })
   );
 
@@ -267,21 +299,14 @@ export function activate(context: vscode.ExtensionContext): void {
     })
   );
 
-  // Catch disk writes/creations performed by the agent outside open editor tabs.
+  // Catch disk creates, writes, and deletes performed by the agent outside open editor tabs.
   const fsWatcher = vscode.workspace.createFileSystemWatcher('**/*');
   const handleFsUri = (uri: vscode.Uri): void => {
-    if (uri.scheme !== 'file') {
-      return;
-    }
-    const rel = vscode.workspace.asRelativePath(uri, false);
-    if (isIgnoredWorkspacePath(rel)) {
-      return;
-    }
-    auditUris([uri]);
-    scheduler.notifyWorkspaceActivity();
+    notifyForUris([uri]);
   };
   fsWatcher.onDidCreate(handleFsUri, undefined, context.subscriptions);
   fsWatcher.onDidChange(handleFsUri, undefined, context.subscriptions);
+  fsWatcher.onDidDelete(handleFsUri, undefined, context.subscriptions);
   context.subscriptions.push(fsWatcher);
 
   context.subscriptions.push(
@@ -289,7 +314,11 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!event.affectsConfiguration(CONFIG_SECTION)) {
         return;
       }
-      settings = readSettings();
+      const next = readSettings();
+      if (settingsEqual(settings, next)) {
+        return;
+      }
+      settings = next;
       scheduler.updateConfig({
         enabled: settings.enabled,
         debounceMs: settings.debounceMs,

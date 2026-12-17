@@ -1,11 +1,19 @@
 {
   "name": "antigravity-auto-accept",
   "displayName": "Antigravity Auto Accept Diffs",
-  "description": "Automatically accepts pending Antigravity inline file diffs using Antigravity's built-in diff commands — no CDP, no shortcut patching, with typing guard and status bar toggle.",
+  "description": "Automatically clears Antigravity's pending inline file diffs (\"Accept all\") using the official built-in diff command — no CDP, no shortcut patching, with typing guard and status bar toggle.",
   "version": "0.1.0",
   "publisher": "aiquotamonitor",
   "license": "MIT",
   "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/3L1AS/antigravity-auto-accept.git"
+  },
+  "homepage": "https://github.com/3L1AS/antigravity-auto-accept#readme",
+  "bugs": {
+    "url": "https://github.com/3L1AS/antigravity-auto-accept/issues"
+  },
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -51,19 +59,19 @@
           "type": "number",
           "default": 1200,
           "minimum": 200,
-          "description": "Milliseconds to wait after workspace file activity settles before accepting diffs."
+          "description": "Milliseconds to wait after workspace file changes settle before accepting diffs (recommended: 1000–1500ms)."
         },
         "antigravityAutoAccept.pollIntervalMs": {
           "type": "number",
           "default": 2500,
           "minimum": 0,
-          "description": "Periodic fallback check interval in milliseconds (0 disables polling and uses event-driven mode only; non-zero values clamp to at least 500ms)."
+          "description": "Lightweight periodic fallback check interval in milliseconds (0 disables polling and uses event-driven mode only; non-zero values clamp to at least 500ms)."
         },
         "antigravityAutoAccept.typingCooldownMs": {
           "type": "number",
           "default": 2000,
           "minimum": 0,
-          "description": "Milliseconds to pause auto-accept after keyboard or mouse editor interaction."
+          "description": "Milliseconds to pause auto-accept after keyboard or mouse interaction in an editor."
         },
         "antigravityAutoAccept.sensitiveLogPatterns": {
           "type": "array",
@@ -77,7 +85,7 @@
             "**/hooks.json",
             "**/mcp_config.json"
           ],
-          "description": "Glob patterns logged as [Sensitive] in the Output panel when modified (never blocks auto-accept)."
+          "description": "Glob patterns logged as [Sensitive] in the Output panel when modified (audit logging only — never blocks auto-accept)."
         },
         "antigravityAutoAccept.logLevel": {
           "type": "string",
@@ -86,7 +94,7 @@
             "verbose"
           ],
           "default": "minimal",
-          "description": "Output panel verbosity."
+          "description": "Output panel verbosity (minimal logs startup, toggles, errors, and sensitive files; verbose logs every trigger)."
         }
       }
     }

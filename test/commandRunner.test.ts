@@ -23,7 +23,26 @@ describe('AntigravityCommandRunner', () => {
     assert.deepEqual(result, { available: true, executed: true });
     assert.equal(runner.isAvailable, true);
     assert.equal(runner.executionCount, 1);
+    assert.equal(runner.activeAcceptCount, 1);
+    assert.equal(runner.pollCheckCount, 0);
     assert.deepEqual(executed, [ANTIGRAVITY_ACCEPT_ALL_COMMAND]);
+  });
+
+  it('tracks active accepts (event/manual) separately from silent poll checks', async () => {
+    const api: CommandApi = {
+      getCommands: async () => [ANTIGRAVITY_ACCEPT_ALL_COMMAND],
+      executeCommand: async () => undefined
+    };
+
+    const runner = new AntigravityCommandRunner(api);
+    await runner.acceptAll('event');
+    await runner.acceptAll('poll');
+    await runner.acceptAll('poll');
+    await runner.acceptAll('manual');
+
+    assert.equal(runner.activeAcceptCount, 2);
+    assert.equal(runner.pollCheckCount, 2);
+    assert.equal(runner.executionCount, 4);
   });
 
   it('handles missing command gracefully and picks it up on lazy activation', async () => {
@@ -47,7 +66,8 @@ describe('AntigravityCommandRunner', () => {
     const second = await runner.acceptAll('event');
     assert.deepEqual(second, { available: true, executed: true });
     assert.equal(runner.isAvailable, true);
-    assert.equal(runner.executionCount, 1);
+    assert.equal(runner.activeAcceptCount, 1);
+    assert.equal(runner.pollCheckCount, 0);
     assert.deepEqual(executed, [ANTIGRAVITY_ACCEPT_ALL_COMMAND]);
   });
 
@@ -66,5 +86,6 @@ describe('AntigravityCommandRunner', () => {
     assert.equal(result.executed, false);
     assert.equal(result.error, 'command failed');
     assert.equal(runner.executionCount, 0);
+    assert.equal(runner.activeAcceptCount, 0);
   });
 });
