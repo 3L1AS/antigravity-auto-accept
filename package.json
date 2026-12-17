@@ -1,0 +1,107 @@
+{
+  "name": "antigravity-auto-accept",
+  "displayName": "Antigravity Auto Accept Diffs",
+  "description": "Automatically accepts pending Antigravity inline file diffs using Antigravity's built-in diff commands — no CDP, no shortcut patching, with typing guard and status bar toggle.",
+  "version": "0.1.0",
+  "publisher": "aiquotamonitor",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "antigravity",
+    "auto-accept",
+    "diff",
+    "inline-diff",
+    "gemini"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "antigravityAutoAccept.toggle",
+        "title": "Antigravity Auto Accept: Toggle ON/OFF"
+      },
+      {
+        "command": "antigravityAutoAccept.acceptNow",
+        "title": "Antigravity Auto Accept: Accept All Diffs Now"
+      },
+      {
+        "command": "antigravityAutoAccept.showLog",
+        "title": "Antigravity Auto Accept: Show Log"
+      }
+    ],
+    "configuration": {
+      "title": "Antigravity Auto Accept Diffs",
+      "properties": {
+        "antigravityAutoAccept.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically accept pending Antigravity inline file diffs."
+        },
+        "antigravityAutoAccept.debounceMs": {
+          "type": "number",
+          "default": 1200,
+          "minimum": 200,
+          "description": "Milliseconds to wait after workspace file activity settles before accepting diffs."
+        },
+        "antigravityAutoAccept.pollIntervalMs": {
+          "type": "number",
+          "default": 2500,
+          "minimum": 0,
+          "description": "Periodic fallback check interval in milliseconds (0 disables polling and uses event-driven mode only; non-zero values clamp to at least 500ms)."
+        },
+        "antigravityAutoAccept.typingCooldownMs": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 0,
+          "description": "Milliseconds to pause auto-accept after keyboard or mouse editor interaction."
+        },
+        "antigravityAutoAccept.sensitiveLogPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            ".env*",
+            "**/secrets/**",
+            ".github/workflows/**",
+            "**/hooks.json",
+            "**/mcp_config.json"
+          ],
+          "description": "Glob patterns logged as [Sensitive] in the Output panel when modified (never blocks auto-accept)."
+        },
+        "antigravityAutoAccept.logLevel": {
+          "type": "string",
+          "enum": [
+            "minimal",
+            "verbose"
+          ],
+          "default": "minimal",
+          "description": "Output panel verbosity."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --outfile=dist/extension.js --external:vscode --sourcemap",
+    "package": "npm run build && npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
